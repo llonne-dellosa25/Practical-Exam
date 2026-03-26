@@ -145,7 +145,27 @@ namespace InventoryManagementSystem
         public string GetStatusLabel() => IsLowStock() ? "LOW" : "OK ";
     }
 
-
+    public class User
+    {
+        private static int nextId = 1;
+        public int Id { get; private set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string Role { get; set; }
+        public User(string username, string password, string role)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                throw new ArgumentException("Username cannot be empty.");
+            if (string.IsNullOrWhiteSpace(password))
+                throw new ArgumentException("Password cannot be empty.");
+            if (string.IsNullOrWhiteSpace(role))
+                throw new ArgumentException("Role cannot be empty.");
+            Id = nextId++;
+            Username = username.Trim();
+            Password = password.Trim();
+            Role = role.Trim();
+        }
+    }
 
     internal class Program
     {
