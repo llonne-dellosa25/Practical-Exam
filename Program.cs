@@ -148,29 +148,109 @@ namespace InventoryManagementSystem
     public class User
     {
         private static int nextId = 1;
+
+        private readonly string passwordHash;
+
         public int Id { get; private set; }
-        public string Username { get; set; }
-        public string Password { get; set; }
-        public string Role { get; set; }
-        public User(string username, string password, string role)
+        public string Username { get; private set; }
+        public string FullName { get; set; }
+        public UserRole Role { get; private set; }
+        public User(string username, string password, string fullname, UserRole role)
         {
             if (string.IsNullOrWhiteSpace(username))
                 throw new ArgumentException("Username cannot be empty.");
             if (string.IsNullOrWhiteSpace(password))
                 throw new ArgumentException("Password cannot be empty.");
-            if (string.IsNullOrWhiteSpace(role))
-                throw new ArgumentException("Role cannot be empty.");
+          
             Id = nextId++;
             Username = username.Trim();
-            Password = password.Trim();
-            Role = role.Trim();
+            FullName = fullname !=null? fullname.Trim(): username;
+            Role = role;
+            passwordHash = ComputeHash(password);
         }
+
+        private static string ComputeHash(string input)
+        {
+            unchecked
+            {
+                int h = 17;
+                foreach (char c in input) h = h * 31 + c;
+                return h.ToString("X8");
+            }
+        }
+
+        public bool Authenticate(string password) => passwordHash == ComputeHash(password);
+
+       public string GetSummary() =>
+             $"[{Id:D3}] {Username,-15} | {FullName,-25} | Role: {Role}";
+
+        public override string ToString() => GetSummary();
+
     }
+    
+    public enum TransactionType
+    {
+        ProductAdded,
+        ProductUpdated,
+        ProductDeleted,
+        Restock,
+        Deduction
+    }
+
+    public class TransactionRecord
+    {
+        private static int nextId = 1
+
+        public int Id { get; private set; }
+        public DateTime Timestamp { get; private set; }
+        public TransactionType Type { get; private set; }
+        public int ProductId { get; private set; }
+        public string ProductName { get; private set; }
+        public int QuantityChanged { get; private set; }
+        public int StockBefore { get; private set; }
+        public int StockAfter { get; private set; }
+        public string PerformedBy { get; private set; }
+        public string Notes { get; private set; }
+
+       
+        public TransactionRecord (TransactionType type, int productId, string productName, int quantityChanged, int stockBefore, int stockAfter, string performedBy, string notes = "")
+        {
+            Id = nextId++;
+            Timestamp = DateTime.Now;
+            Type = type;
+            ProductId = productId;
+            ProductName = productName ?? "Unknown";
+            QuantityChanged = quantityChanged;
+            StockBefore = stockBefore;
+            StockAfter = stockAfter;
+            PerformedBy = performedBy ?? "system";
+            Notes = notes != null ? notes.Trim() : string.Empty;
+        }
+
+        public string GetSummary()
+        {
+            string qty = QuantityChanged == 0
+                ? "  N/A"
+                : (QuantityChanged > 0
+                    ? "+" + QuantityChanged.ToString()
+                    : QuantityChanged.ToString()).PadLeft(5);
+
+            return $"#{Id:D4} | {Timestamp:MM-dd HH:mm} | {Type,-15} | " +
+                   $"{ProductName,-22} | Qty:{qty} | " +
+                   $"{StockBefore,4} -> {StockAfter,-4} | {PerformedBy}";
+        }
+
+        public override string ToString() => GetSummary();
+
+    }
+
+
 
     internal class Program
     {
         static void Main(string[] args)
         {
+
         }
     }
 }
