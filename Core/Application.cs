@@ -42,10 +42,8 @@ namespace InventoryManagementSystem
             Console.Clear();
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine();
-            Console.WriteLine("  +======================================================+");
-            Console.WriteLine("  |   INVENTORY MANAGEMENT SYSTEM  v2.0                 |");
-            Console.WriteLine("  |   CLI-Based  |  OOP  |  C# Console Application      |");
-            Console.WriteLine("  +======================================================+");
+            Console.WriteLine("  INVENTORY MANAGEMENT SYSTEM  v2.0                 ");
+            Console.WriteLine("  CLI-Based  |  OOP  |  C# Console Application      ");
             Console.ResetColor();
         }
 
@@ -667,7 +665,6 @@ namespace InventoryManagementSystem
             UI.PressAnyKey();
         }
 
-        // ── C2 — Low-Stock Items ─────────────────────────────────────
         private void ShowLowStockItems()
         {
             Console.Clear();
